@@ -245,14 +245,19 @@ FAKE_TOYBOX = """#!/bin/sh
 cmd=$1; shift
 case "$cmd" in
   usleep) exec sleep 0.02 ;;
-  *) exec "$cmd" "$@" ;;
+  # BSD stat and dd lack the Android options used for log byte ranges.
+  stat) if [ ! -r /proc/self/stat ]; then exec wc -c < "$3"; fi ;;
+  dd) if [ ! -r /proc/self/stat ]; then exec dd "$1" bs=1 "$3" "$4" 2>/dev/null; fi ;;
 esac
+exec "$cmd" "$@"
 """
+
+HAS_PROC = Path("/proc/self/stat").is_file()
 
 
 @unittest.skipUnless(
-    os.name == "posix" and shutil.which("sh") and Path("/proc/self/stat").exists(),
-    "needs a POSIX shell and /proc",
+    os.name == "posix" and shutil.which("sh") and (HAS_PROC or shutil.which("ps")),
+    "needs a POSIX shell and a parent process probe",
 )
 class RelaunchHandoff(unittest.TestCase):
     """relaunch.sh against a fake helper: the late reopen must survive Kodi dying in shutdown."""
@@ -267,6 +272,15 @@ class RelaunchHandoff(unittest.TestCase):
             (bin_dir / name).chmod(0o755)
         (bin_dir / "sh").symlink_to(shutil.which("sh"))
         script = SCRIPT.read_text().replace("/system/bin/", str(bin_dir) + "/")
+        if not HAS_PROC:
+            # Query the watcher's current parent every time, including after
+            # reparenting. The shell's $PPID can retain its startup value.
+            script = script.replace(
+                "IFS= read -r proc_stat < /proc/self/stat",
+                'proc_stat="$$ (watcher) S $(ps -o ppid= -p $$)"',
+            )
+            script = script.replace('kill -KILL "$pid"', ': > "$status.signal"')
+            self.assertNotIn("kill -KILL", script)
         self.script = self.root / "relaunch.sh"
         self.script.write_text(script)
         self.profiles = self.root / "profiles.xml"
@@ -307,7 +321,10 @@ class RelaunchHandoff(unittest.TestCase):
             subprocess.run(["sleep", "0.05"])
         subprocess.run(["sleep", "0.3"])
         calls = self.calls.read_text().split() if self.calls.exists() else []
-        return json.loads(self.status.read_text()), calls
+        result = json.loads(self.status.read_text())
+        if not HAS_PROC:
+            self.assertEqual((self.root / "result.json.signal").exists(), "termination" in result)
+        return result, calls
 
     def say(self, line):
         return 'echo "2026-10-17 12:00:00.000 T:1 info <general>: %s" >> "$LOG"\n' % line
@@ -320,7 +337,7 @@ class RelaunchHandoff(unittest.TestCase):
             + self.say("Saving skin settings")
             + "sleep 0.3\n"
             + self.say("Application stopped")
-            + "sleep 10\n"
+            + 'wait "$child"\n'
         )
         state, calls = self.run_parent(body)
         self.assertEqual(calls, ["armwatch", "ready"])  # one helper call before Kodi quits
@@ -342,7 +359,7 @@ class RelaunchHandoff(unittest.TestCase):
             + self.say("XBMCApp: Finishing the activity")
             + self.say("Saving skin settings")
             + self.say("Application stopped")
-            + "sleep 10\n"
+            + 'wait "$child"\n'
         )
         state, calls = self.run_parent(body, old_helper=True)
         self.assertEqual(calls, ["armwatch", "arm", "ready"])
@@ -350,6 +367,7 @@ class RelaunchHandoff(unittest.TestCase):
 
     def test_save_timeout_while_kodi_lives_cancels_the_reopen(self):
         # Kodi still running but never saved: the restart is abandoned and nothing may reopen.
-        state, calls = self.run_parent("sleep 13\n")
+        self.script.write_text(self.script.read_text().replace('"$i" -lt 400', '"$i" -lt 8'))
+        state, calls = self.run_parent('wait "$child"\n')
         self.assertEqual(state["phase"], "save_timeout")
         self.assertEqual(calls[-1], "cancel")

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.14 (unreleased)
+
+- Count every Android media session in each user stack before treating the TV as idle. Incomplete reports block navigation and large transfers. Inactive sessions that never played can still report a null state.
+- Keep the viewing state unknown when the power state, process status or Kodi player list is unreadable.
+- Refuse large transfers on invalid replies. If Kodi does not answer, confirm that its process has stopped.
+
 ## 0.5.13 — 2026-10-23 (prerelease candidate)
 
 - Enforce the download payload limit after removing the ADB status trailer; report oversized HTTP responses as invalid responses.

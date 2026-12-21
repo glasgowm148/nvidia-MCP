@@ -7,7 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from conftest import media_session
+from conftest import media_dump, media_session
 
 from nvidia_mcp import android_tools, apks
 from nvidia_mcp.apks import SNAPSHOT_EXCLUDES, ApkOperations
@@ -103,7 +103,7 @@ def apk_env(ops, monkeypatch, tmp_path):
             if args == ("dumpsys", "activity", "activities"):
                 return f"mResumedActivity: {self.foreground}/.Main" if self.foreground else ""
             if args == ("dumpsys", "media_session"):
-                return "MEDIA SESSION SERVICE (dumpsys media_session)\n" + self.media
+                return media_dump(self.media)
             if args[:2] == ("sh", "-c"):
                 return "123" if any(f"pidof {pkg} " in args[2] for pkg in self.running) else ""
             if args[0] == "readlink":

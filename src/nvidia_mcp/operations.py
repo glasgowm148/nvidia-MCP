@@ -337,22 +337,42 @@ def media_sessions(transport):
             "Android media playback state is unknown; no disruptive action performed",
             "playback_unknown",
         )
-    sessions, package, active, state_seen = [], None, False, False
+
+    # A header alone can be a truncated report. Account for every session in
+    # each user's stack, including idle records we omit from the return value.
+    def unreadable():
+        raise ShieldError("Android media playback state is unreadable", "playback_unknown")
+
+    sessions = []
+    remaining = package = active = None
     for line in text.splitlines():
         line = line.strip()
-        if match := re.match(r"package=([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)$", line):
-            if active and not state_seen:
-                raise ShieldError("Android media playback state is unreadable", "playback_unknown")
-            package, active, state_seen = match[1], False, False
+        if line.startswith("Sessions Stack"):
+            count = re.fullmatch(r"Sessions Stack - have ([0-9]{1,9}) sessions:", line)
+            if not count or remaining:
+                unreadable()
+            remaining = int(count[1])
+        elif line.startswith("package="):
+            match = re.fullmatch(
+                r"package=([A-Za-z][A-Za-z0-9_]*(?:\.[A-Za-z][A-Za-z0-9_]*)+)", line
+            )
+            if not remaining or package is not None or not match:
+                unreadable()
+            package = match[1]
         elif line.startswith("active="):
-            if line not in ("active=true", "active=false"):
-                raise ShieldError("Android media playback state is unreadable", "playback_unknown")
+            if package is None or active is not None or line not in ("active=true", "active=false"):
+                unreadable()
             active = line == "active=true"
-        elif package and active and (match := re.match(r"state=PlaybackState \{state=(\d+)", line)):
-            sessions.append((package, int(match[1])))
-            state_seen = True
-    if active and not state_seen:
-        raise ShieldError("Android media playback state is unreadable", "playback_unknown")
+        elif line.startswith("state="):
+            state = re.fullmatch(r"state=PlaybackState \{state=([0-9]{1,9})(?:,.*)?\}", line)
+            if active is None or (not state and (active or line != "state=null")):
+                unreadable()
+            if active:
+                sessions.append((package, int(state[1])))
+            remaining -= 1
+            package = active = None
+    if remaining != 0:
+        unreadable()
     return sessions
 
 
@@ -373,7 +393,7 @@ WAKEFULNESS = re.compile(r"\bmWakefulness=(\w+)")
 def wakefulness(transport):
     """Android's power state from ``dumpsys power``: Awake, Dreaming, Dozing or Asleep."""
     match = WAKEFULNESS.search(transport.shell("dumpsys", "power", limit=1_000_000))
-    if not match:
+    if not match or match[1] not in ("Awake", "Dreaming", "Dozing", "Asleep"):
         raise ShieldError("Android power state is unknown", "wakefulness_unknown")
     return match[1]
 
@@ -660,7 +680,12 @@ class Operations:
         players, speeds = [], []
         if running is not False or app == KODI:
             players = read("players", lambda: self.t.rpc("Player.GetActivePlayers"))
-            if players is not None and not isinstance(players, list):
+            if "players" not in unavailable and (
+                not isinstance(players, list)
+                or any(
+                    not isinstance(p, dict) or type(p.get("playerid")) is not int for p in players
+                )
+            ):
                 unavailable["players"], players = "invalid_response", None
             for player in players or []:
                 props = read(
@@ -686,7 +711,7 @@ class Operations:
             verdict = "paused" if all(state == 2 for state in kodi_states) else "playing"
         elif active:
             verdict = "other_app"
-        elif sessions is None or players is None or screen is None:
+        elif unavailable:
             verdict = "unknown"
         elif screen == "asleep":
             verdict = "asleep"
@@ -718,14 +743,18 @@ class Operations:
 
         Pulling hundreds of MB over the Shield's network link competes with a stream, and a
         paused film is about to resume. Android's media sessions are read on every call;
-        Kodi's player list is added when its HTTP server answers (it may be stopped).
+        If Kodi's HTTP server does not answer, confirm the process is stopped.
         """
         playing = media_playing(self.t)
         try:
             players = self.t.rpc("Player.GetActivePlayers")
-        except ShieldError:
-            players = None
-        if isinstance(players, list) and players and KODI not in playing:
+        except ShieldError as error:
+            if error.kind not in ("unreachable", "timeout") or self.kodi_running():
+                raise ShieldError("Cannot verify Kodi playback", "playback_unknown") from None
+            players = []  # A stopped Kodi has no HTTP server.
+        if not isinstance(players, list):
+            raise ShieldError("Cannot verify Kodi playback", "playback_unknown")
+        if players and KODI not in playing:
             playing = [KODI, *playing]
         if playing:
             raise ShieldError(

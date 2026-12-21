@@ -4,7 +4,7 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from conftest import media_session
+from conftest import media_dump, media_session
 
 from nvidia_mcp.config import Config, ShieldError
 from nvidia_mcp.operations import LAUNCHERS
@@ -179,6 +179,72 @@ def test_offline_recovery_refused_when_media_state_unreadable(ops):
     with pytest.raises(ShieldError, match="media playback state is unknown"):
         ops.lifecycle("stop", allow_offline=True)
     assert not force_stops(ops)
+
+
+@pytest.mark.parametrize(
+    "dump",
+    [
+        "MEDIA SESSION SERVICE (dumpsys media_session)\n",
+        media_dump("").replace("have 0", "have 1"),
+        media_dump(media_session("com.example.player", 1)).replace("have 1", "have 2"),
+        media_dump(media_session("com.example.player", 1)).split(", position=")[0],
+        media_dump(media_session("com.example.player", 1)).replace("state=1,", "state=1oops,"),
+        media_dump(media_session("com.example.player", 3)).replace("active=true", ""),
+        media_dump(media_session("com.example.player", 3)).replace(
+            "active=true", "active=true\nactive=false"
+        ),
+        media_dump(media_session("com.example.player", 1) + "package=com.example.other\n"),
+        media_dump("") + "Sessions Stack - have 1 sessions:\n",
+    ],
+)
+def test_incomplete_media_report_stops_navigation_and_transfers(ops, dump):
+    shell = ops.t.shell
+    ops.t.shell = lambda *a, **kw: dump if a == ("dumpsys", "media_session") else shell(*a, **kw)
+    assert ops.viewing_state()["verdict"] == "unknown"
+    for action in (lambda: ops.remote("select"), lambda: ops.nothing_playing("backup")):
+        with pytest.raises(ShieldError) as error:
+            action()
+        assert error.value.kind == "playback_unknown"
+    assert not any(c[0] == "shell" and c[1][0] == "input" for c in ops.t.calls)
+
+
+@pytest.mark.parametrize("players", [None, {}, [None], [{"playerid": False}]])
+def test_invalid_player_report_cannot_approve_transfers(ops, players):
+    ops.t.running = True
+    ops.t.players = players
+    view = ops.viewing_state()
+    assert view["verdict"] == "unknown"
+    assert view["unavailable"]["players"] == "invalid_response"
+    with pytest.raises(ShieldError) as error:
+        ops.nothing_playing("backup")
+    assert error.value.kind in ("playing", "playback_unknown")
+
+
+@pytest.mark.parametrize("kind", ["unreachable", "timeout"])
+def test_transfers_require_a_stopped_process_when_kodi_does_not_answer(ops, kind):
+    def unavailable(method, params=None):
+        raise ShieldError("Kodi did not answer", kind)
+
+    ops.t.rpc = unavailable
+    ops.t.running = True
+    with pytest.raises(ShieldError) as error:
+        ops.nothing_playing("backup")
+    assert error.value.kind == "playback_unknown"
+    ops.t.running = False
+    ops.nothing_playing("backup")
+
+
+def test_idle_sessions_across_users_include_inactive_null_state(ops):
+    ops.t.media = "package=com.example.player\nactive=false\nstate=null\n"
+    dump = (
+        media_dump(ops.t.media)
+        + "Sessions Stack - have 1 sessions:\n"
+        + media_session("org.xbmc.kodi", 1)
+    )
+    shell = ops.t.shell
+    ops.t.shell = lambda *a, **kw: dump if a == ("dumpsys", "media_session") else shell(*a, **kw)
+    assert ops.viewing_state()["media_sessions"] == [{"package": "org.xbmc.kodi", "state": 1}]
+    assert ops.remote("select") == {"sent": "select"}
 
 
 def test_offline_recovery_ignores_stopped_or_other_sessions(ops):

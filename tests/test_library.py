@@ -106,6 +106,30 @@ def test_unreadable_signals_make_the_verdict_unknown(tmp_path):
     assert state["verdict"] == "unknown" and state["unavailable"]["players"] == "unreachable"
 
 
+@pytest.mark.parametrize("power", ["", "mWakefulness=Unrecognized"])
+def test_missing_or_unknown_power_state_is_not_idle(tmp_path, power):
+    tv = shield(tmp_path, "idle_home")
+    tv.transport.power = power
+    view = tv.viewing_state()
+    assert view["verdict"] == "unknown"
+    assert view["unavailable"]["wakefulness"] == "wakefulness_unknown"
+
+
+def test_failed_process_probe_cannot_report_idle(tmp_path, monkeypatch):
+    tv = shield(tmp_path, "idle_home")
+    run = tv.transport.run
+
+    def bad_pid(argv):
+        if argv[:2] == ["sh", "-c"] and "pidof" in argv[2]:
+            return "unknown"
+        return run(argv)
+
+    monkeypatch.setattr(tv.transport, "run", bad_pid)
+    view = tv.viewing_state()
+    assert view["verdict"] == "unknown"
+    assert view["unavailable"]["kodi_running"] == "process_unknown"
+
+
 def test_sleeping_shield_is_asleep(tmp_path):
     # Not yet observed on the reference Shield: its power dump with the state changed.
     tv = shield(tmp_path, "launcher_foreground")

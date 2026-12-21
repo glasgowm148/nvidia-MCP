@@ -7,7 +7,9 @@ import pytest
 from nvidia_mcp.config import ShieldError
 from nvidia_mcp.operations import foreground_state, media_playing, media_sessions
 
-MEDIA_HEADER = "MEDIA SESSION SERVICE (dumpsys media_session)\n"
+MEDIA_HEADER = (
+    "MEDIA SESSION SERVICE (dumpsys media_session)\n  Sessions Stack - have 1 sessions:\n"
+)
 # Kodi with a film paused (14:0x).
 KODI_PAUSED = (
     "    org.xbmc.kodi/XBMC (userId=0)\n"

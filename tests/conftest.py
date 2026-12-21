@@ -68,12 +68,20 @@ class FakeTransport:
         if args == ("dumpsys", "activity", "activities"):
             return "mResumedActivity: org.xbmc.kodi/.Splash"
         if args == ("dumpsys", "media_session"):
-            return "MEDIA SESSION SERVICE (dumpsys media_session)\n" + self.media
+            return media_dump(self.media)
         return ""
 
     def manager(self, path, method="GET", body=None):
         self.calls.append((path, method, json.loads(json.dumps(body))))
         return {"can_apply": True, "backup_id": "manager-owned-backup"}
+
+
+def media_dump(body):
+    count = body.count("package=")
+    return (
+        "MEDIA SESSION SERVICE (dumpsys media_session)\n"
+        f"  Sessions Stack - have {count} sessions:\n{body}"
+    )
 
 
 def media_session(package, state, active=True):

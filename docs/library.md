@@ -97,7 +97,11 @@ instead of a list, an unknown `kodi_route`) raise `TypeError`/`ValueError`.
 ahead (`nvidia_mcp.device.UNATTENDED`); the others are refused. A paused film (Kodi or another
 app's media session at `state=2`) is `paused`/`other_app`, never idle. A signal that cannot be
 read gives `unknown`, not `idle`. The guarded methods check again themselves, so a verdict read a
-moment earlier is advice, not permission.
+moment earlier is advice, not permission. Android must report a session count for each
+user stack, including an explicit zero for an empty stack. An incomplete report or
+an unfamiliar session format returns `playback_unknown` for the media signal.
+Unreadable process or power information also prevents an idle verdict. Before
+a large APK transfer, the device must confirm Kodi has stopped if HTTP times out.
 
 ### `quit_kodi(wait=30)`
 
