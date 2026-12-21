@@ -158,10 +158,10 @@ class Transport:
             ports = (self.forward_port, self.manager_forward_port)
             self.forward_port = self.manager_forward_port = None
             self._kodi_url = self._manager_url = None
-            for port in ports:
-                if port is not None:
+            for local_port in ports:
+                if local_port is not None:
                     try:
-                        self.adb("forward", "--remove", f"tcp:{port}", timeout=15)
+                        self.adb("forward", "--remove", f"tcp:{local_port}", timeout=15)
                     except ShieldError:
                         pass  # The adb server may already be gone; the forward goes with it.
 
