@@ -93,13 +93,21 @@ def test_legacy_and_canonical_calls_share_validation_and_dispatch(tmp_path, monk
     server, ops = create_server(Config(host="127.0.0.1", state=tmp_path))
     calls = []
     monkeypatch.setattr(ops, "kodi_status", lambda: calls.append("status") or {"fixture": True})
+    reads = []
+    monkeypatch.setattr(
+        ops, "rpc_read", lambda method, params: reads.append(method) or {"ok": True}
+    )
     try:
         for name in ("kodi_get_status", "kodi_status"):
             assert "fixture" in str(asyncio.run(server.call_tool(name, {})))
         assert calls == ["status", "status"]
         for name in ("kodi_query_rpc", "kodi_read"):
-            with pytest.raises(Exception, match="System.Shutdown"):
+            asyncio.run(server.call_tool(name, {"method": "JSONRPC.Version"}))
+            # SDK 2 can omit the rejected value. Check the validation failure
+            # and prove the invalid method never reached the RPC dispatcher.
+            with pytest.raises(Exception, match="literal_error"):
                 asyncio.run(server.call_tool(name, {"method": "System.Shutdown"}))
+        assert reads == ["JSONRPC.Version", "JSONRPC.Version"]
         for name in ("kodi_apply_file_patch", "kodi_patch_apply", "kodi_patch_file"):
             with pytest.raises(Exception, match="Unknown tool"):
                 asyncio.run(server.call_tool(name, {}))
