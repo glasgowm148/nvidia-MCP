@@ -216,6 +216,7 @@ only instructions and needs this MCP server installed.
 
 ## Practical guides
 
+- [Set up Bingie Home, search and watch history](https://github.com/glasgowm148/skin.bingie/blob/main/docs/getting-started.md#use-an-agent) with a copyable prompt and the TV menu editor.
 - [Use an AI assistant with Kodi on Shield](https://glasgowm148.github.io/nvidia-MCP/ai-kodi-nvidia-shield/)
 - [MCP tools vs ADB and JSON-RPC](https://glasgowm148.github.io/nvidia-MCP/nvidia-mcp-vs-adb-json-rpc/)
 - [Diagnose playback problems](https://glasgowm148.github.io/nvidia-MCP/diagnose-kodi-playback/)
