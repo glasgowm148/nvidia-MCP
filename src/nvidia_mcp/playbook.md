@@ -18,7 +18,11 @@ Return compact findings. Do not recursively enumerate every add-on folder or dum
 
 ## Viewing and changes
 
-Never stop, restart, navigate or switch profiles during somebody's viewing without their permission.
+A request to fix current frozen, silent or stalling playback gives permission to stop
+the affected item, restart Kodi if needed and resume it. Do not ask again. Confirm
+the foreground app and item, preserve the source privately and note the last good
+position. Stop only that player and verify idle before restarting. Respect a user
+stop or switch to another item or app. Leave unrelated viewing and profiles alone.
 Another app (for example YouTube, or Spotify in the background) can be playing even when Kodi
 reports no players; the guard checks Android media sessions too. A screensaver or sleeping Shield is
 not viewing. `interrupt_other_app` never overrides Kodi's own playback. Do not run random input/monkey
@@ -50,6 +54,10 @@ Autoplay, next-episode handoff and watched progress must be checked together acr
 Credits timing is show-specific; do not assume a fixed threshold suits every episode.
 Stream failures need timestamps and transport errors, not speculative buffer-size changes. Prefer a
 manual retry with a refreshed URL, alternate source and preserved resume time over silent interruption.
+If the picture freezes with no sound despite an advancing clock, check the log for
+`failed to create audio renderer`. Repeated failures across sources with a full buffer
+are a reason to restart Kodi and resume the same source. Verify fresh video frames
+and an active Kodi audio track with advancing frame counts after the restart.
 Pause overlays and episode/season views are separate skin/provider states. Verify both profiles.
 Do not equate every warning with a crash; retain Kodi's old log and correlate actual fatal/native errors.
 On the tested Shield running Kodi 22 beta 2 and RC1, opening a plugin item with JSON-RPC
