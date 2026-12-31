@@ -30,7 +30,7 @@ Fire TV. Apple TV support is experimental. No cloud account is required for the 
 You do not need the TV's IP yet; the agent explains where to find it.
 
 > [!NOTE]
-> **0.5.12 prerelease.** Read-only by default. Live evidence comes from one customized Shield;
+> **0.5.14 prerelease.** Read-only by default. Live evidence comes from one customized Shield;
 > Fire OS, Google TV and Apple TV hardware validation is pending. See [compatibility](docs/compatibility.md).
 
 ## What you can do
@@ -105,9 +105,9 @@ Once TV preparation is ready:
 1. Install and configure nvidia-MCP. Verify the actual MCP connection
    can read my TV and Kodi before continuing.
 2. Install Kodi Manager from https://glasgowm148.github.io/kodi-manager/
-   using Kodi's native installer. Check the installed version first, reuse a
-   supported existing installation and back up customizations. Never replace a
-   newer Manager with the bundled ZIP without my explicit approval.
+   using Kodi's native installer. Check the installed version first. Reuse a
+   supported installation and back up any customizations before replacing it.
+   Never downgrade to the bundled ZIP without my explicit approval.
 3. Connect the active profile's Manager token privately. You cannot change
    Kodi Manager's own settings, so ask me to turn on Allow LAN access under
    Kodi Manager → Configure → Dashboard. Then give me its browser address
@@ -119,9 +119,9 @@ Request passwords, tokens and pairing codes only through private input.
 Preserve my other MCP servers and settings. Target only my specified TV
 and never interrupt playback. Enable only writes needed for setup;
 finish with write mode and provider browsing off.
-Do not enable Bingie voice search unless Kodi Manager 0.7.43 or newer is
-installed and its identity-proof check succeeds. The bundled Manager version
-may be older than that prerequisite.
+If I ask for Bingie voice search, check for Manager 0.7.43 or newer and
+a successful identity check before setup. Explain that voice needs write
+access and leave it off unless I explicitly opt in.
 Continue both setup stages in this conversation, waiting for my replies
 whenever information or permission is needed.
 ```

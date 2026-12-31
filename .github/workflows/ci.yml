@@ -36,7 +36,8 @@ jobs:
       - run: ruff format --check .
       - run: pytest -q
       - run: python -m build
-      - run: python scripts/test_wheel.py
+      - run: python scripts/test_wheel.py --manager-zip src/nvidia_mcp/companion/service.kodi.addonadmin-*.zip
+        shell: bash
       - run: python scripts/check_release.py dist/*.whl dist/*.tar.gz
         shell: bash
 

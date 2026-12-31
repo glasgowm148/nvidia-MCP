@@ -35,7 +35,7 @@ recovery references before any retry; no automatic write repeat occurs. Correlat
 references, not deduplication/idempotency keys.
 
 The Manager bundle is optional: `/api/health` must advertise `support_bundle_version: 1` before
-collection. Older Managers, including the unchanged pinned 0.7.23 companion, retain their existing
+collection. Older Managers without this capability retain their existing
 tools and return `unsupported` for this optional capability. No bundled ZIP, write gate,
 authentication, playback guard, profile protection or checksum requirement is relaxed.
 

@@ -1,9 +1,9 @@
 {
   "name": "Kodi Manager",
-  "version": "0.7.23",
-  "filename": "service.kodi.addonadmin-0.7.23.zip",
-  "sha256": "0fe39f8e10f2754756df115c40a6f7de12dc932b37a8b128d60c4eb4e65ad830",
-  "source": "https://github.com/glasgowm148/kodi-manager/tree/c0f6655a32311592734ddd3392760e341ba5f319",
+  "version": "0.7.45",
+  "filename": "service.kodi.addonadmin-0.7.45.zip",
+  "sha256": "79cd44fc01fd6137da92af13cce29c3a3e7063224c74ce4982de20adc0051ffb",
+  "source": "https://github.com/glasgowm148/kodi-manager/tree/d4b1cb17437049e67d96fc6106e9034b6d5ba984",
   "license": "MIT",
   "required": false
 }

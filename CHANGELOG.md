@@ -1,6 +1,9 @@
 # Changelog
 
-## 0.5.14 (unreleased)
+## 0.5.14 — 2026-12-31 (prerelease)
+
+- Export the verified Kodi Manager 0.7.45 ZIP. It includes the identity check for the optional Bingie voice app and supports redacted diagnostics. Installing nvidia-MCP alone leaves your TV unchanged.
+- Check the existing Manager version before setup and keep a newer or customized installation. The release tests now exercise the packaged wheel and service together.
 
 - Count every Android media session in each user stack before treating the TV as idle. Incomplete reports block navigation and large transfers. Inactive sessions that never played can still report a null state.
 - Keep the viewing state unknown when the power state, process status or Kodi player list is unreadable.

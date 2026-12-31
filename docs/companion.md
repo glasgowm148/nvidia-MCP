@@ -116,9 +116,9 @@ If you only see Configure, use the
 
 ## Offline or pinned ZIP installation
 
-The MCP distribution bundles **Manager 0.7.23**, verified against its pinned SHA-256. This bundle
-is suitable for the core dashboard and existing MCP Manager APIs. It is not a general-purpose
-upgrade target.
+This release bundles [Manager 0.7.45](https://github.com/glasgowm148/kodi-manager/releases/tag/v0.7.45).
+Check the version on the TV first. Keep any newer or customized copy.
+
 `nvidia-mcp --export-manager DIRECTORY` exports it on the computer without contacting the TV
 and refuses to overwrite a different file. The agent can transfer it using authorized ADB
 (Android only) or a Kodi-readable share, then identify the exact file for the TV installer.
@@ -137,9 +137,10 @@ bundled ZIP is not an instruction to overwrite them or remove their separately i
 ### Bingie voice-search prerequisite
 
 Bingie Companion's Android voice helper requires Kodi Manager **0.7.43 or newer** for its identity
-proof and voice-search endpoint. The bundled Manager version above does not meet that requirement.
-Keep typed search available and ask the user to install a compatible Manager release before enabling
-voice search. Do not claim voice search is ready from an nvidia-MCP install alone.
+proof and voice-search endpoint. This bundle meets that requirement. The app also needs the
+[separate Android setup](https://github.com/glasgowm148/bingie-companion#voice-search) and
+explicit write access on the active profile. Leave typed search available if the user prefers
+read-only access or the identity check fails.
 
 ## Capability boundaries
 
@@ -168,7 +169,7 @@ optional library wheel with the MCP release. Do not edit the bundled ZIP as a se
 
 ## Optional diagnostics capability
 
-Development Manager builds can advertise operation-record/support-bundle v1. See
+Manager 0.7.45 advertises operation-record/support-bundle v1. See
 [operation diagnostics](operation-records.md) for correlation, redaction and ambiguous write
-outcomes. `shield_get_support_bundle` negotiates this capability; the pinned 0.7.23 companion remains
-supported for its existing APIs and does not provide this optional bundle.
+outcomes. `shield_support_bundle` checks the advertised capabilities before collecting diagnostics.
+Earlier Managers can continue to use the APIs they support.

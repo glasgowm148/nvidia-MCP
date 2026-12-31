@@ -26,7 +26,8 @@ jobs:
       - run: ruff check .
       - run: pytest -q
       - run: python -m build
-      - run: python scripts/test_wheel.py
+      - run: python scripts/test_wheel.py --manager-zip src/nvidia_mcp/companion/service.kodi.addonadmin-*.zip
+        shell: bash
       - run: python scripts/check_release.py dist/*.whl dist/*.tar.gz src/nvidia_mcp/companion/*.zip --write-checksums dist/SHA256SUMS
         shell: bash
       - name: Release notes for this version

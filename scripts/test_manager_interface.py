@@ -5,7 +5,10 @@ Run with the project's dependency environment; no editable project imports, ADB 
 
 import argparse
 import asyncio
+import hmac
+import http.client
 import json
+import secrets
 import sys
 import tempfile
 import threading
@@ -114,7 +117,31 @@ def main():
             assert bundle["failures"] and "synthetic-token" not in json.dumps(bundle)
             assert state.writes == ["backup", "restore"]
 
+        def verify_voice_identity():
+            # The Android helper must identify a compatible Manager before sending credentials.
+            nonce = secrets.token_hex(32)
+            connection = http.client.HTTPConnection("127.0.0.1", httpd.server_port, timeout=5)
+            try:
+                connection.request(
+                    "POST",
+                    "/api/identity/proof",
+                    json.dumps({"nonce": nonce}),
+                    {"Content-Type": "application/json"},
+                )
+                response = connection.getresponse()
+                assert response.status == 200
+                proof = json.load(response)["data"]["proof"]
+                expected = hmac.digest(
+                    state.config["auth_token"].encode(),
+                    ("kodi-manager-identity-v1:" + nonce).encode(),
+                    "sha256",
+                ).hex()
+                assert hmac.compare_digest(proof, expected)
+            finally:
+                connection.close()
+
         try:
+            verify_voice_identity()
             asyncio.run(exercise())
         finally:
             ops.t.close()
@@ -122,7 +149,7 @@ def main():
             httpd.server_close()
             thread.join(2)
     print(
-        "Generated wheel/Manager ZIP interface: correlation, refusal, recovery and redacted bundle passed"
+        "Generated wheel/Manager ZIP interface: identity, correlation, refusal, recovery and redacted bundle passed"
     )
 
 

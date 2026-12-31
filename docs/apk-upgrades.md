@@ -124,5 +124,5 @@ person's authorization and the TV free:
 
 Design review of [Shield Manager](https://github.com/GitJaxder/shield-manager) informed the APK/split,
 compatibility and installed-version checks. [Home Control](https://github.com/Yukuhu/home-control)
-informed independent connection states; [Shield Control Suite](https://github.com/Smeagol69/shield-control-suite)
-informed thermal diagnostics. Implementation here is original; no third-party source was copied.
+informed independent connection states. Shield Control Suite by Smeagol69 informed thermal
+diagnostics. The implementation here is original.

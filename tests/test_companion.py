@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -17,11 +18,14 @@ def test_export_pinned_companion_and_preserve_existing_files(tmp_path):
     target = Path(result["path"])
     metadata = companion_metadata()
     assert hashlib.sha256(target.read_bytes()).hexdigest() == metadata["sha256"]
-    assert result["version"] == "0.7.23"
+    assert result["version"] == metadata["version"]
+    assert target.name == f"service.kodi.addonadmin-{metadata['version']}.zip"
     assert result["installed_on_device"] is False
     assert export_manager(tmp_path) == result
     with ZipFile(target) as archive:
-        assert b'version="0.7.23"' in archive.read("service.kodi.addonadmin/addon.xml")
+        addon = ET.fromstring(archive.read("service.kodi.addonadmin/addon.xml"))
+        assert addon.get("version") == metadata["version"]
+        assert addon.get("id") == "service.kodi.addonadmin"
         names = archive.namelist()
         assert not any("device_fixes" in name or ".env" in name for name in names)
         private = (
