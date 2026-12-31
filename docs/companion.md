@@ -18,7 +18,8 @@ live add-on settings, playback pipeline or supported home-layout tools.
 
 ```text
 Install Kodi Manager and connect it to my working nvidia-MCP setup.
-Follow docs/companion.md. Check for an existing installation and preserve customizations.
+Follow docs/companion.md. Check the installed Manager version first and preserve customizations.
+Never downgrade or replace a newer Manager with the bundled ZIP without my explicit approval.
 Use the Kodi Manager repository and Kodi's native installer.
 Handle downloads and supported TV navigation; ask me only for TV steps you cannot complete.
 Obtain the active profile's token privately and verify read-only Manager access.
@@ -96,7 +97,9 @@ If you only see Configure, use the
 ### Agent connection procedure
 
 1. Reuse an existing supported Manager. MCP supports Manager 0.4+; widget-cache tools need 0.6+;
-   Apple TV needs 0.7.17+. An older bundled ZIP is not an instruction to downgrade a working install.
+   Apple TV needs 0.7.17+. Compare the installed version before staging anything. An older bundled
+   ZIP is not an instruction to downgrade a working install. If a requested feature needs a newer
+   Manager, report that prerequisite and stop rather than installing an older bundle.
 2. Privately read `auth_token` from the active profile's
    `addon_data/service.kodi.addonadmin/settings.xml` through authorized storage access, without
    printing it. If unavailable, use the displayed token via private input. The redacted file tool
@@ -113,7 +116,9 @@ If you only see Configure, use the
 
 ## Offline or pinned ZIP installation
 
-The MCP distribution bundles **Manager 0.7.23**, verified against its pinned SHA-256.
+The MCP distribution bundles **Manager 0.7.23**, verified against its pinned SHA-256. This bundle
+is suitable for the core dashboard and existing MCP Manager APIs. It is not a general-purpose
+upgrade target.
 `nvidia-mcp --export-manager DIRECTORY` exports it on the computer without contacting the TV
 and refuses to overwrite a different file. The agent can transfer it using authorized ADB
 (Android only) or a Kodi-readable share, then identify the exact file for the TV installer.
@@ -128,6 +133,13 @@ Kodi HTTP password does not authenticate Manager. Never attach the token to a bu
 Do not expose this bearer-authenticated HTTP service outside a trusted LAN. Filled client configs,
 account data and backups stay private. Kodi Manager 0.4+ installations are supported (widget-cache tools need 0.6+); a
 bundled ZIP is not an instruction to overwrite them or remove their separately installed custom fixes.
+
+### Bingie voice-search prerequisite
+
+Bingie Companion's Android voice helper requires Kodi Manager **0.7.43 or newer** for its identity
+proof and voice-search endpoint. The bundled Manager version above does not meet that requirement.
+Keep typed search available and ask the user to install a compatible Manager release before enabling
+voice search. Do not claim voice search is ready from an nvidia-MCP install alone.
 
 ## Capability boundaries
 

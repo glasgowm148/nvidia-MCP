@@ -105,8 +105,9 @@ Once TV preparation is ready:
 1. Install and configure nvidia-MCP. Verify the actual MCP connection
    can read my TV and Kodi before continuing.
 2. Install Kodi Manager from https://glasgowm148.github.io/kodi-manager/
-   using Kodi's native installer. Reuse supported existing installations
-   and back up customizations before any replacement.
+   using Kodi's native installer. Check the installed version first, reuse a
+   supported existing installation and back up customizations. Never replace a
+   newer Manager with the bundled ZIP without my explicit approval.
 3. Connect the active profile's Manager token privately. You cannot change
    Kodi Manager's own settings, so ask me to turn on Allow LAN access under
    Kodi Manager → Configure → Dashboard. Then give me its browser address
@@ -118,6 +119,9 @@ Request passwords, tokens and pairing codes only through private input.
 Preserve my other MCP servers and settings. Target only my specified TV
 and never interrupt playback. Enable only writes needed for setup;
 finish with write mode and provider browsing off.
+Do not enable Bingie voice search unless Kodi Manager 0.7.43 or newer is
+installed and its identity-proof check succeeds. The bundled Manager version
+may be older than that prerequisite.
 Continue both setup stages in this conversation, waiting for my replies
 whenever information or permission is needed.
 ```
