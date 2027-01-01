@@ -68,45 +68,34 @@ and how to change the relevant settings, then waits for your reply after each TV
 Once preparation is complete, it sets up nvidia-MCP, then installs and connects Kodi Manager.
 
 ```text
-Help me set up nvidia-MCP on this computer, then install and connect
-Kodi Manager on my TV:
-https://github.com/glasgowm148/nvidia-MCP
-https://github.com/glasgowm148/kodi-manager
+Set up nvidia-MCP on this computer and Kodi Manager on my TV.
+Clone https://github.com/glasgowm148/nvidia-MCP if needed.
+Follow docs/agent-setup.md and docs/companion.md in that repo.
 
-Read nvidia-MCP's docs/agent-setup.md and docs/companion.md first.
-If not already known, first ask which TV/device I use. Do not assume I
-know its IP address or have enabled debugging. Ask one short question
-at a time. Explain the exact menus for my device, what to select and
-what information to read back. Guide my device's TV preparation, including
-debugging where applicable, finding its IP and enabling Kodi HTTP control.
-For Apple TV, use the separate tvOS instructions. If a menu differs,
-ask what I see. Wait for my reply before moving to the next TV step.
-Do not invent connection details or scan my network.
-Ask for the IP address on its own and wait for my answer. Only then ask
-about a required port in a separate reply. Never request the IP and port
-together, even as an optional extra. Ask about Kodi's HTTP port and any
-Wireless debugging pairing port in separate replies too. Reuse details
-I have already supplied.
+Ask which TV I use, then walk me through its menus one step at a time.
+Explain how to find the IP address and enable Kodi HTTP control and
+debugging where applicable. Use the tvOS guide for Apple TV. Wait for
+my reply after each step. Ask for the IP on its own, then each required
+port separately. Reuse what I have told you. Never scan my network.
 
-Once TV preparation is ready:
-1. Install and configure nvidia-MCP. Verify the actual MCP connection
-   can read my TV and Kodi before continuing.
-2. Install Kodi Manager from https://glasgowm148.github.io/kodi-manager/
-   using Kodi's native installer. Reuse supported existing installations
-   and back up customizations before any replacement.
-3. Connect the active profile's Manager token privately. You cannot change
-   Kodi Manager's own settings, so ask me to turn on Allow LAN access under
-   Kodi Manager → Configure → Dashboard. Then give me its browser address
-   and verify read-only Manager access.
+Handle the computer setup, downloads and supported TV navigation.
+Preserve my other MCP servers. Target only this TV and never interrupt
+playback. Use private input for pairing codes, passwords and tokens.
 
-Handle computer commands, downloads and supported TV navigation yourself.
-Ask me for details or TV actions your tools cannot obtain or complete.
-Request passwords, tokens and pairing codes only through private input.
-Preserve my other MCP servers and settings. Target only my specified TV
-and never interrupt playback. Enable only writes needed for setup;
-finish with write mode and provider browsing off.
-Continue both setup stages in this conversation, waiting for my replies
-whenever information or permission is needed.
+Verify the MCP connection can read the TV and Kodi. Then check for
+Kodi Manager in the active profile. Reuse a supported install. Back up
+customisations before replacement and ask before any downgrade.
+For a fresh install use Kodi’s native installer with the existing Bingie
+repository or the following File Manager source
+https://glasgowm148.github.io/kodi-manager/
+
+Guide me through enabling Allow LAN access in Kodi Manager’s Dashboard
+settings. Connect the active profile privately, verify read-only access
+and give me the browser address. Ask before enabling writes. Leave writes
+and provider browsing off when finished. If I ask for voice search, check
+Manager 0.7.43+ and its identity first. Explain any required permission
+and ask before changing it. Prefer the on-device voice permission if
+available. Keep existing voice settings unless I request a change.
 ```
 
 You do not need to know Python, ADB commands or the MCP configuration format.

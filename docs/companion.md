@@ -20,7 +20,7 @@ live add-on settings, playback pipeline or supported home-layout tools.
 Install Kodi Manager and connect it to my working nvidia-MCP setup.
 Follow docs/companion.md. Check the installed Manager version first and preserve customizations.
 Never downgrade or replace a newer Manager with the bundled ZIP without my explicit approval.
-Use the Kodi Manager repository and Kodi's native installer.
+Use Kodi’s native installer. Reuse my Bingie repository if available, otherwise use the Kodi Manager repository.
 Handle downloads and supported TV navigation; ask me only for TV steps you cannot complete.
 Obtain the active profile's token privately and verify read-only Manager access.
 Leave write mode and provider browsing off when finished. Do not interrupt playback.
@@ -31,7 +31,9 @@ If you only want the browser dashboard, use [the remote-control steps](https://g
 
 ## 1. Install Kodi Manager — on the TV
 
-For manual installation, or any TV steps your agent asks you to complete:
+**Already using Bingie Experience?** Choose **Skin settings → Companion setup → Install Kodi Manager**, or select **Services → Kodi Manager** in the Bingie repository. Then [enable dashboard access](#2-open-the-dashboard--on-the-tv-then-your-browser). You only need one repository.
+
+For other setups, follow these steps in Kodi.
 
 - **Add the source.**
   - Open **Kodi → Settings → File manager → Add source**.
@@ -80,7 +82,7 @@ If you only see Configure, use the
   - Reuse a supported existing Manager. Back up customizations before any requested replacement.
   - Check playback and foreground state before TV navigation; preserve the viewing guards.
 - **Use Kodi's repository installer.**
-  - Prefer the repository steps above so future updates stay inside Kodi.
+  - If the installed Bingie repository already offers Manager, use it. Otherwise install the Kodi Manager repository as described above. Both support updates inside Kodi.
   - On Android, an agent with authorized terminal/ADB access can download the repository installer
     from `https://glasgowm148.github.io/kodi-manager/repository.kodi-manager.zip` and stage it in
     Kodi-accessible storage, such as Downloads. This avoids asking the user to transfer the file.
@@ -139,8 +141,10 @@ bundled ZIP is not an instruction to overwrite them or remove their separately i
 Bingie Companion's Android voice helper requires Kodi Manager **0.7.43 or newer** for its identity
 proof and voice-search endpoint. This bundle meets that requirement. The app also needs the
 [separate Android setup](https://github.com/glasgowm148/bingie-companion#voice-search) and
-explicit write access on the active profile. Leave typed search available if the user prefers
-read-only access or the identity check fails.
+permission in the active profile. Manager 0.7.43–0.7.45 needs **Enable writes**. If the installed
+build offers **Allow voice search on this device when writes are off**, prefer that option for
+on-device voice only. Explain the permission and get approval before changing it. Leave typed
+search available if the user declines or the identity check fails.
 
 ## Capability boundaries
 

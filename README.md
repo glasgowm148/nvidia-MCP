@@ -11,199 +11,113 @@
   <a href="https://glama.ai/mcp/servers/glasgowm148/nvidia-MCP"><img src="https://glama.ai/mcp/servers/glasgowm148/nvidia-MCP/badges/score.svg" alt="nvidia-MCP MCP server – quality and maintenance score on Glama"></a>
 </p>
 
-<p align="center"><a href="https://glasgowm148.github.io/nvidia-MCP/"><strong>Website &amp; practical guides</strong></a></p>
+Give Codex, Claude Code or another local MCP assistant access to **one TV you choose**. Ask it to check why Kodi stopped playing, find an add-on setting or help rebuild your Bingie Home screen. It runs on your computer and starts read-only.
 
-<p align="center">
-  <a href="#quick-start">Quick start</a> ·
-  <a href="#one-prompt-for-both">Agent setup prompt</a> ·
-  <a href="#what-you-can-do">Features</a> ·
-  <a href="#optional-kodi-manager-companion">Kodi Manager</a> ·
-  <a href="#documentation">Documentation</a>
-</p>
-
-**Diagnose Kodi problems with your AI assistant.** nvidia-MCP runs on your computer and lets an MCP
-assistant inspect Kodi, diagnose playback problems, preview repairs and apply changes with backups.
-It uses public ADB and Kodi HTTP interfaces on NVIDIA Shield, Android TV, Google TV and Android-based
-Fire TV. Apple TV support is experimental. No cloud account is required for the server.
-
-**Start here:** [Copy the guided setup prompt](#one-prompt-for-both).
-You do not need the TV's IP yet; the agent explains where to find it.
-
-> [!NOTE]
-> **0.5.14 prerelease.** Read-only by default. Live evidence comes from one customized Shield;
-> Fire OS, Google TV and Apple TV hardware validation is pending. See [compatibility](docs/compatibility.md).
-
-## What you can do
-
-- Inspect Kodi's version, profile, skin, add-ons, playback state and redacted logs.
-- Diagnose Android apps, connection readiness and native crashes; capture the TV screen.
-- Preview configuration repairs, then apply and undo them with checksum checks and private backups.
-- Inspect and upgrade local Android APKs with optional SDK tooling and recovery bundles.
-- Use optional [Kodi Manager](#optional-kodi-manager-companion) for live settings, playback routing,
-  cached rows, configuration checkpoints and reviewed Bingie layouts.
-
-The `nvidia://playbook` resource and `audit_kodi` prompt guide focused audits.
-The default profile shows 10 everyday tools (9 on Apple TV, which has no ADB). Your agent can
-enable the full profile for advanced file/APK repair; see the [tool reference](docs/tools.md) for profiles, permissions and limits.
+[Setup prompt](#one-prompt-for-both) · [Device support](docs/compatibility.md) · [Example requests](#what-you-can-do) · [Tools](docs/tools.md) · [Guides](https://glasgowm148.github.io/nvidia-MCP/)
 
 ## Quick start
 
-You need a computer, an assistant app that supports **local MCP tools**, and a TV on the same
-home network. Your assistant needs permission to run commands and edit files on the computer;
-it installs Python 3.11+ and other tools if needed. A browser chat alone cannot do this setup.
+You need Kodi on the TV, a computer on the same home network and an assistant that can run commands, edit files and use local MCP tools. Keep the remote nearby to approve the first connection. The assistant handles the computer setup and explains where to find the TV’s IP address.
 
-1. **Give your agent one prompt.**
-   - Copy the [complete setup request](#one-prompt-for-both) below.
-   - No IP address or technical checklist is needed before you start.
-2. **Answer the agent's questions.**
-   - It asks which TV/device you use and gives the matching menu steps.
-   - It explains how to find the IP, enable debugging where applicable, and enable Kodi remote control.
-   - Reply after each step; the agent waits before continuing.
-3. **Approve the connection and let setup finish.**
-   - Select **Allow** on the TV when asked, or enter a pairing code through private input.
-   - The agent verifies nvidia-MCP, then installs and connects Kodi Manager.
-   - Once it confirms both work, ask: **“Read the Kodi repair playbook and audit Kodi without interrupting anything.”**
+| Your TV | Setup guide |
+| --- | --- |
+| NVIDIA Shield | [Network debugging and Kodi](docs/android-tv.md#nvidia-shield). This is the hardware used for live testing. |
+| Android TV or Google TV | [Network or wireless debugging](docs/android-tv.md#android-tv--google-tv) |
+| Fire TV or Firestick | [Android-based Fire OS](docs/android-tv.md#fire-tv--firestick-fire-os). Vega OS is unsupported. |
+| Apple TV | [Experimental tvOS setup](docs/apple-tv.md). No ADB. |
 
-### One prompt for both
+**Which setup do I need?** The prompt below connects nvidia-MCP and the optional [Kodi Manager dashboard](#optional-kodi-manager-companion). For nvidia-MCP alone, ask your agent to follow the [computer setup guide](docs/agent-setup.md) and skip the dashboard. For browser access alone, [install Kodi Manager in Kodi](https://github.com/glasgowm148/kodi-manager#quick-start).
 
-Use an assistant that can run commands, edit files and use local MCP tools on your computer.
-Have Kodi installed, keep your TV remote handy, and connect the TV and computer to the same home network.
+## One prompt for both
 
-- **Copy and paste.**
-  - Expand **Show the setup prompt to copy** below and copy the whole text box into your agent.
-  - No editing is needed. **You do not need to know the TV's IP address yet.**
-- **Follow the conversation.**
-  - The agent asks which TV you have, then explains the relevant settings and IP-address menus.
-  - Reply after each step. It waits for missing details and permission prompts before continuing.
-  - One prompt starts the setup; you will still answer questions and use the TV remote when needed.
-
-<details>
-<summary><strong>Show the setup prompt to copy</strong></summary>
+Copy this whole block into your assistant. It can clone the repo for you. If you prefer to clone it first, run `git clone https://github.com/glasgowm148/nvidia-MCP.git` and open that folder in your assistant.
 
 ```text
-Help me set up nvidia-MCP on this computer, then install and connect
-Kodi Manager on my TV:
-https://github.com/glasgowm148/nvidia-MCP
-https://github.com/glasgowm148/kodi-manager
+Set up nvidia-MCP on this computer and Kodi Manager on my TV.
+Clone https://github.com/glasgowm148/nvidia-MCP if needed.
+Follow docs/agent-setup.md and docs/companion.md in that repo.
 
-Read nvidia-MCP's docs/agent-setup.md and docs/companion.md first.
-If not already known, first ask which TV/device I use. Do not assume I
-know its IP address or have enabled debugging. Ask one short question
-at a time. Explain the exact menus for my device, what to select and
-what information to read back. Guide my device's TV preparation, including
-debugging where applicable, finding its IP and enabling Kodi HTTP control.
-For Apple TV, use the separate tvOS instructions. If a menu differs,
-ask what I see. Wait for my reply before moving to the next TV step.
-Do not invent connection details or scan my network.
-Ask for the IP address on its own and wait for my answer. Only then ask
-about a required port in a separate reply. Never request the IP and port
-together, even as an optional extra. Ask about Kodi's HTTP port and any
-Wireless debugging pairing port in separate replies too. Reuse details
-I have already supplied.
+Ask which TV I use, then walk me through its menus one step at a time.
+Explain how to find the IP address and enable Kodi HTTP control and
+debugging where applicable. Use the tvOS guide for Apple TV. Wait for
+my reply after each step. Ask for the IP on its own, then each required
+port separately. Reuse what I have told you. Never scan my network.
 
-Once TV preparation is ready:
-1. Install and configure nvidia-MCP. Verify the actual MCP connection
-   can read my TV and Kodi before continuing.
-2. Install Kodi Manager from https://glasgowm148.github.io/kodi-manager/
-   using Kodi's native installer. Check the installed version first. Reuse a
-   supported installation and back up any customizations before replacing it.
-   Never downgrade to the bundled ZIP without my explicit approval.
-3. Connect the active profile's Manager token privately. You cannot change
-   Kodi Manager's own settings, so ask me to turn on Allow LAN access under
-   Kodi Manager → Configure → Dashboard. Then give me its browser address
-   and verify read-only Manager access.
+Handle the computer setup, downloads and supported TV navigation.
+Preserve my other MCP servers. Target only this TV and never interrupt
+playback. Use private input for pairing codes, passwords and tokens.
 
-Handle computer commands, downloads and supported TV navigation yourself.
-Ask me for details or TV actions your tools cannot obtain or complete.
-Request passwords, tokens and pairing codes only through private input.
-Preserve my other MCP servers and settings. Target only my specified TV
-and never interrupt playback. Enable only writes needed for setup;
-finish with write mode and provider browsing off.
-If I ask for Bingie voice search, check for Manager 0.7.43 or newer and
-a successful identity check before setup. Explain that voice needs write
-access and leave it off unless I explicitly opt in.
-Continue both setup stages in this conversation, waiting for my replies
-whenever information or permission is needed.
+Verify the MCP connection can read the TV and Kodi. Then check for
+Kodi Manager in the active profile. Reuse a supported install. Back up
+customisations before replacement and ask before any downgrade.
+For a fresh install use Kodi’s native installer with the existing Bingie
+repository or the following File Manager source
+https://glasgowm148.github.io/kodi-manager/
+
+Guide me through enabling Allow LAN access in Kodi Manager’s Dashboard
+settings. Connect the active profile privately, verify read-only access
+and give me the browser address. Ask before enabling writes. Leave writes
+and provider browsing off when finished. If I ask for voice search, check
+Manager 0.7.43+ and its identity first. Explain any required permission
+and ask before changing it. Prefer the on-device voice permission if
+available. Keep existing voice settings unless I request a change.
 ```
 
-</details>
+Once the connection works, try **“Read the Kodi playbook and check my setup. Tell me what’s wrong before changing anything.”**
 
-- **Full instructions**
-  - [TV menu steps](docs/setup.md), if you prefer to prepare the TV yourself.
-  - [Firestick / Fire TV](docs/android-tv.md#fire-tv--firestick-fire-os),
-    [Shield](docs/android-tv.md#nvidia-shield) and
-    [Android TV / Google TV](docs/android-tv.md#android-tv--google-tv).
-  - [Apple TV setup](docs/apple-tv.md), experimental.
-  - [Troubleshooting](docs/troubleshooting.md).
+[TV menu steps](docs/setup.md) · [Trouble connecting?](docs/troubleshooting.md) · [Already have nvidia-MCP? Add Kodi Manager](docs/companion.md#ask-your-agent-to-install-kodi-manager)
 
-Vega OS Firesticks are unsupported; check the [device guide](docs/android-tv.md).
+## What you can do
+
+| Ask your assistant | What it can check |
+| --- | --- |
+| “Why did playback stop? Leave the TV as it is.” | Current player state, add-on versions, recent errors and Android crash reports. |
+| “How much storage is left on the Shield?” | Free space on Android storage and relevant errors in Kodi’s logs. |
+| “Show me what this repair would change.” | A proposed change, the files it affects and the backup and undo steps for supported repairs. |
+| “Which player opens films from this widget?” | With [Kodi Manager](#optional-kodi-manager-companion), trace the playback path from the skin through the metadata helper. |
+
+### Setting up Bingie
+
+Use the [Bingie setup prompt](https://github.com/glasgowm148/skin.bingie/blob/main/docs/getting-started.md#use-an-agent) once you’re connected. Tell the agent which Kodi profile and video add-on you use. For example, ask it to put Continue Watching first and add separate movie and TV watchlists to My List.
+
+On supported Android devices, the agent can use the on-screen editor when direct layout edits are unavailable. It should check the actual folders, show the proposed changes and keep a backup. [Bingie’s install guide](https://github.com/glasgowm148/skin.bingie#install) covers the Kodi 21 and 22 repositories.
 
 ## How it connects
 
 ```mermaid
 flowchart LR
-    A[Your assistant] -->|MCP · stdio| B[nvidia-MCP on your computer]
-    B -->|ADB + Kodi HTTP| C[Android TV or Fire OS / Kodi]
-    B -.->|Optional settings and layout API| D[Kodi Manager inside Kodi]
+    A[Your assistant] -->|MCP over stdio| B[nvidia-MCP on your computer]
+    B -->|ADB and Kodi HTTP| C[Android TV or Fire OS]
+    B -.->|Optional dashboard API| D[Kodi Manager in Kodi]
 ```
 
-Each server instance targets one explicitly configured device. Apple TV uses an opt-in backend and
-separate configuration. Credentials and recovery files stay in your private local storage.
+Each server instance targets one configured device. Apple TV has a separate opt-in connection. The server needs no cloud account. Store credentials and recovery files privately on your computer.
 
 ## Optional Kodi Manager companion
 
-[Kodi Manager](https://github.com/glasgowm148/kodi-manager) runs inside Kodi and adds a browser dashboard,
-live add-on settings, playback pipeline inspection and supported Bingie layout editing.
+[Kodi Manager](https://github.com/glasgowm148/kodi-manager) runs inside Kodi. It adds a browser dashboard, live settings, cached rows, configuration checkpoints and playback routing.
 
-![Kodi Manager overview with six device and service status cards](docs/images/manager-dashboard.png)
+**Already use Bingie?** Select **Skin settings → Companion setup → Install Kodi Manager**. Your Bingie repository already includes it. If you already have Manager, [connect the active profile](docs/companion.md#3-connect-it-to-your-assistant--on-the-computer) and keep your installation.
 
-<details>
-<summary>Playback setup: routing, scraper connections and integrations</summary>
+| Check device and service health | Trace playback through add-ons |
+| --- | --- |
+| [![Kodi Manager dashboard showing an example of the read-only overview](docs/images/manager-dashboard.png)](docs/images/manager-dashboard.png) | [![Example playback path with the selected skin, metadata helper and player](docs/images/manager-pipeline.png)](docs/images/manager-pipeline.png) |
 
-![Kodi Manager playback setup showing the skin, metadata helper, selected player, routing evidence and account integrations](docs/images/manager-pipeline.png)
+*Both screenshots show Kodi Manager with demo data.* [Watch the 45-second settings demo](https://github.com/glasgowm148/kodi-manager/raw/refs/heads/main/docs/media/settings-demo.mp4) · [Walkthrough and captions](https://github.com/glasgowm148/kodi-manager/blob/main/docs/demo.md)
 
-</details>
-
-*Current optional companion UI, captured with synthetic demo data in view-only mode. The MCP server itself is a stdio service.*
-
-<details>
-<summary><strong>Watch Kodi Manager: find an add-on setting (45-second demo)</strong></summary>
-
-![Captioned Kodi Manager walkthrough: search for quality, open the matching add-on and compare the saved value with its default](https://raw.githubusercontent.com/glasgowm148/kodi-manager/main/docs/media/settings-demo.gif)
-
-[Download the shareable MP4](https://github.com/glasgowm148/kodi-manager/raw/refs/heads/main/docs/media/settings-demo.mp4) · [Text walkthrough and captions](https://github.com/glasgowm148/kodi-manager/blob/main/docs/demo.md)
-
-*This shows the optional browser dashboard. Silent, edited capture with synthetic data in view-only mode; no TV was connected.*
-
-</details>
-
-- **Already using nvidia-MCP?**
-  - Ask your agent: **“Install Kodi Manager and connect it to nvidia-MCP.”**
-  - Follow [agent-assisted setup](docs/companion.md#ask-your-agent-to-install-kodi-manager).
-- **Only want the browser dashboard?**
-  - Follow [Kodi Manager's TV remote steps](https://github.com/glasgowm148/kodi-manager/blob/main/docs/setup.md#1-add-the-download-source--inside-kodi).
-  - Install from its Kodi repository; no computer file transfer is needed.
-- **Need an offline or pinned version?**
-  - Use the [bundled ZIP instructions](docs/companion.md#offline-or-pinned-zip-installation).
-
-Repository installations receive preview updates through Kodi's update settings.
+Repository installs receive preview updates through Kodi’s update settings. For an offline install, see the [bundled ZIP instructions](docs/companion.md#offline-or-pinned-zip-installation).
 
 ## Making changes
 
-**Writes and provider browsing have separate opt-ins.** Inspect and preview before enabling changes.
-Disruptive tools check playback and the foreground app; unknown viewing state blocks them. Manager
-writes also require its own write mode. Layout editing requires reviewed Bingie / Skin Shortcuts
-versions **and source hashes**; unknown variants stay view-only.
+Writes and provider browsing have separate opt-ins. Start with both off. Disruptive tools check playback and the foreground app, and stop if they can’t tell whether the TV is in use. Manager edits also require the active profile’s permission. Direct layout writes depend on reviewed Bingie and Skin Shortcuts versions and file hashes.
 
-Use a trusted LAN and keep credentials, logs and backups private. Repair tools have platform-specific
-limits; the optional Android profile-relaunch helper needs separate private deployment.
-See [operation rules](docs/configuration.md), [repair workflows](docs/repairs.md),
-[APK recovery](docs/apk-upgrades.md) and [Apple TV limits](docs/apple-tv.md).
+Use a trusted home network. Keep logs, tokens and backups private. Read [operation rules](docs/configuration.md), [repair workflows](docs/repairs.md), [APK upgrades and recovery](docs/apk-upgrades.md) or [Apple TV limits](docs/apple-tv.md) before making changes.
 
 ## Tool reference
 
-The complete [generated tool catalogue](docs/tools.md) lists Android/Shield tools and access gates.
-Apple TV has a separate [capability table](docs/apple-tv.md#what-matches-the-shield-workflow).
+The default profile exposes 10 everyday tools, or 9 on Apple TV. Use the full profile for advanced file and APK repairs. The `nvidia://playbook` resource and `audit_kodi` prompt guide troubleshooting.
+
+[Tool catalogue](docs/tools.md) · [Apple TV capabilities](docs/apple-tv.md#what-matches-the-shield-workflow) · [Prerelease 0.5.14](https://github.com/glasgowm148/nvidia-MCP/releases/tag/v0.5.14)
 
 ## Agent skill
 
@@ -223,10 +137,19 @@ only instructions and needs this MCP server installed.
 
 ## Documentation
 
+See the [documentation index](docs/README.md) for the full list of guides.
+
+| I want to… | Guide |
+| --- | --- |
+| Set up a TV and assistant | [TV preparation](docs/setup.md) · [Agent setup](docs/agent-setup.md) |
+| Connect Android / Fire TV or Apple TV | [Android / Fire OS](docs/android-tv.md) · [Apple TV](docs/apple-tv.md) |
+| Use the dashboard and live settings | [Kodi Manager companion](docs/companion.md) |
+| Configure access or repair a problem | [Configuration](docs/configuration.md) · [Repairs](docs/repairs.md) |
+| Check support or reuse the Python code | [Compatibility](docs/compatibility.md) · [Library](docs/library.md) |
+
 ### Local verification
 
-Run the offline checks from a checkout before connecting a device. The suite uses synthetic
-credentials and fixtures; it does not contact a TV:
+Run the offline checks from a checkout before connecting a device. The suite uses synthetic credentials and local fixtures.
 
 ```sh
 python3 -m pytest -q
@@ -240,15 +163,5 @@ Keep `NVIDIA_MCP_ALLOW_WRITES=0` and `NVIDIA_MCP_ALLOW_PLUGIN_BROWSE=0` for the 
 connection. The server targets one explicitly configured device and will not discover or scan
 other devices. Read [operation rules](docs/configuration.md) before enabling either capability.
 
-Start with the [documentation index](docs/README.md), or go directly to:
-
-| I want to… | Guide |
-| --- | --- |
-| Set up a TV and assistant | [TV preparation](docs/setup.md) · [Agent setup](docs/agent-setup.md) |
-| Connect Android / Fire TV or Apple TV | [Android / Fire OS](docs/android-tv.md) · [Apple TV](docs/apple-tv.md) |
-| Use the dashboard and live settings | [Kodi Manager companion](docs/companion.md) |
-| Configure access or repair a problem | [Configuration](docs/configuration.md) · [Repairs](docs/repairs.md) |
-| Check support or reuse the Python code | [Compatibility](docs/compatibility.md) · [Library](docs/library.md) |
-
 [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [Security](SECURITY.md) · [MIT license](LICENSE).
-Independent project; not affiliated with NVIDIA, the Kodi Foundation or any add-on author.
+This community project is independent of NVIDIA, the Kodi Foundation and add-on authors.
