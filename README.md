@@ -117,7 +117,7 @@ Use a trusted home network. Keep logs, tokens and backups private. Read [operati
 
 The default profile exposes 10 everyday tools, or 9 on Apple TV. Use the full profile for advanced file and APK repairs. The `nvidia://playbook` resource and `audit_kodi` prompt guide troubleshooting.
 
-[Tool catalogue](docs/tools.md) · [Apple TV capabilities](docs/apple-tv.md#what-matches-the-shield-workflow) · [Prerelease 0.5.14](https://github.com/glasgowm148/nvidia-MCP/releases/tag/v0.5.14)
+[Tool catalogue](docs/tools.md) · [Apple TV capabilities](docs/apple-tv.md#what-matches-the-shield-workflow) · [Prerelease 0.5.15](https://github.com/glasgowm148/nvidia-MCP/releases/tag/v0.5.15)
 
 ## Agent skill
 

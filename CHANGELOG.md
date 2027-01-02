@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.5.15 (unreleased)
+## 0.5.15 — 2027-01-02 (prerelease)
+
+- Bundle Kodi Manager 0.7.46. Android voice search can now run on the TV with dashboard edits disabled.
 
 - Discard a layout preview if Kodi switches profiles while Manager is preparing it. Run the preview again in the intended profile.
 - Cancel the setting change if the active Kodi profile changes while looking up the setting in Manager.

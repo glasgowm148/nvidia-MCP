@@ -118,7 +118,7 @@ If you only see Configure, use the
 
 ## Offline or pinned ZIP installation
 
-This release bundles [Manager 0.7.45](https://github.com/glasgowm148/kodi-manager/releases/tag/v0.7.45).
+This release bundles [Manager 0.7.46](https://github.com/glasgowm148/kodi-manager/releases/tag/v0.7.46).
 Check the version on the TV first. Keep any newer or customized copy.
 
 `nvidia-mcp --export-manager DIRECTORY` exports it on the computer without contacting the TV
@@ -173,7 +173,7 @@ optional library wheel with the MCP release. Do not edit the bundled ZIP as a se
 
 ## Optional diagnostics capability
 
-Manager 0.7.45 advertises operation-record/support-bundle v1. See
+Manager 0.7.46 advertises operation-record/support-bundle v1. See
 [operation diagnostics](operation-records.md) for correlation, redaction and ambiguous write
 outcomes. `shield_support_bundle` checks the advertised capabilities before collecting diagnostics.
 Earlier Managers can continue to use the APIs they support.
