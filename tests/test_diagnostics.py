@@ -9,6 +9,25 @@ from nvidia_mcp.diagnostics import health, readiness
 from nvidia_mcp.transport import Transport, adb_error
 
 
+def test_kodi_alpha_readiness_keeps_build_details_out_of_summary(ops):
+    # Real Android nightly response shape. Its revision field is text, even on a release build.
+    ops.t.adb = lambda *args: b"device"
+    ops.t.rpc = lambda *args: {
+        "name": "Kodi",
+        "version": {
+            "major": 23,
+            "minor": 0,
+            "revision": "20270101-6908823978",
+            "tag": "alpha",
+            "tagversion": "1",
+        },
+    }
+    result = readiness(ops)
+    assert result["kodi_http"]["state"] == "ready"
+    assert result["versions"]["kodi"] == {"major": 23, "minor": 0}
+    assert "20270101-6908823978" not in str(result)
+
+
 def test_independent_readiness_does_not_confuse_adb_with_kodi(ops):
     def adb(*args):
         raise adb_error(b"error: device unauthorized private-serial")
