@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.15 (unreleased)
+
+- Discard a layout preview if Kodi switches profiles while Manager is preparing it. Run the preview again in the intended profile.
+- Cancel the setting change if the active Kodi profile changes while looking up the setting in Manager.
+
 ## 0.5.14 — 2026-12-31 (prerelease)
 
 - Export the verified Kodi Manager 0.7.45 ZIP. It includes the identity check for the optional Bingie voice app and supports redacted diagnostics. Installing nvidia-MCP alone leaves your TV unchanged.

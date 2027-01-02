@@ -261,6 +261,21 @@ def test_rpc_and_plugin_action_escape_hatches_refused(ops):
     assert not any(c[0] == "Files.GetDirectory" for c in ops.t.calls)
 
 
+def test_profile_switch_during_preview_does_not_authorize_the_new_profile(ops, monkeypatch):
+    original = ops.t.manager
+
+    def switch_during_preview(*args):
+        response = original(*args)
+        ops.t.profile = "Kids"
+        return response
+
+    monkeypatch.setattr(ops.t, "manager", switch_during_preview)
+    plan = {"section_id": "hub:moviehub", "expected_revision": "rev1", "rows": []}
+    with pytest.raises(ShieldError, match="profile changed"):
+        ops.layout_preview(plan)
+    assert not ops.plans
+
+
 def test_layout_preview_is_immutable_profile_bound_and_expires(ops):
     plan = {
         "section_id": "hub:moviehub",

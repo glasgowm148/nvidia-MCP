@@ -198,6 +198,25 @@ def test_addon_setting_patch_names_the_listed_store(ops, setting, source):
     assert patch == [(f"/api/addons/{addon}/settings", "PATCH", {"changes": [expected]})]
 
 
+def test_addon_setting_refuses_a_profile_change_during_store_lookup(ops):
+    addon = "plugin.video.fenlight"
+    directory = ops.c.mount / "addons" / addon
+    directory.mkdir(parents=True)
+    (directory / "addon.xml").write_text(f'<addon id="{addon}" version="1"/>')
+    fake_manager(ops, KM_SETTINGS)
+    manager = ops.t.manager
+
+    def switch_profile(*args):
+        response = manager(*args)
+        ops.t.profile = "Kids"
+        return response
+
+    ops.t.manager = switch_profile
+    with pytest.raises(ShieldError, match="profile changed"):
+        ops.set_addon_setting(addon, "1", "results.timeout", "5")
+    assert not [c for c in ops.t.calls if c[1] == "PATCH"]
+
+
 def test_addon_setting_listed_in_two_stores_is_refused(ops):
     addon = "plugin.video.fenlight"
     (ops.c.mount / "addons" / addon).mkdir(parents=True)

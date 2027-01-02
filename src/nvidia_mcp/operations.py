@@ -1611,6 +1611,7 @@ class Operations:
                 raise ShieldError("Installed add-on version differs from the inspected version")
             if self.c.manager_token:
                 self.guard_tv("setting", assume_running=True)
+                profile = self._active_profile()
                 change = {"id": setting, "value": value}
                 # Schemaless (raw) and Fen Light settings.db rows are written only when the
                 # change names their store; look it up so callers need not know it.
@@ -1637,6 +1638,8 @@ class Operations:
                     )
                 if sources and sources != {"settings.xml"}:
                     change["source"] = sources.pop()
+                if self._active_profile() != profile:
+                    raise ShieldError("Kodi profile changed while reading add-on settings")
                 result = self.t.manager(
                     f"/api/addons/{addon_id}/settings", "PATCH", {"changes": [change]}
                 )
@@ -1664,6 +1667,13 @@ class Operations:
             self.audit("set_addon_setting", addon_id + ":" + setting, backup)
             return {"changed_count": 1, "backup_id": backup, "restart_required": True}
 
+    def _active_profile(self):
+        method = "Profiles.GetCurrentProfile"
+        profile = field(self.t.rpc(method), "label", method)
+        if not isinstance(profile, str) or not profile.strip():
+            raise ShieldError("Cannot identify the active Kodi profile")
+        return profile
+
     def layout_preview(self, plan):
         if (
             not isinstance(plan, dict)
@@ -1676,14 +1686,17 @@ class Operations:
             raise ShieldError(
                 "Provide a section_id, expected_revision and up to 20 complete rows from manager layout"
             )
-        self.idle()
         with self.lock:
-            result = self.t.manager("/api/widgets/layout/preview", "POST", plan)
+            self.idle()
+            profile = self._active_profile()
+            snapshot = json.loads(json.dumps(plan))
+            result = self.t.manager("/api/widgets/layout/preview", "POST", snapshot)
+            if self._active_profile() != profile:
+                raise ShieldError(
+                    "Kodi profile changed during preview; preview the intended profile again"
+                )
             preview_id = uuid.uuid4().hex
-            profile = self.t.rpc("Profiles.GetCurrentProfile").get("label")
-            if not profile:
-                raise ShieldError("Cannot bind preview to the active profile")
-            self.plans[preview_id] = (time.monotonic(), json.loads(json.dumps(plan)), profile)
+            self.plans[preview_id] = (time.monotonic(), snapshot, profile)
             self.plans = {k: v for k, v in self.plans.items() if time.monotonic() - v[0] < 600}
             return self.safe({"preview_id": preview_id, "expires_seconds": 600, "preview": result})
 
@@ -1696,7 +1709,7 @@ class Operations:
                 raise ShieldError(
                     "Preview expired or belongs to another MCP session; preview again"
                 )
-            if self.t.rpc("Profiles.GetCurrentProfile").get("label") != saved[2]:
+            if self._active_profile() != saved[2]:
                 raise ShieldError(
                     "Kodi profile changed after preview; preview the intended profile again"
                 )
